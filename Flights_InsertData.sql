@@ -18,8 +18,8 @@ CREATE TABLE Flights (
     FlightID INT PRIMARY KEY,
     Origin INT REFERENCES Airports(AirportID),
     Destination INT REFERENCES Airports(AirportID),
-    DepartureTime DATETIME,
-    ArrivalTime DATETIME,
+    DepartureTime DATE,
+    ArrivalTime DATE,
     AirlineID INT REFERENCES Airlines(AirlineID)
 );
 

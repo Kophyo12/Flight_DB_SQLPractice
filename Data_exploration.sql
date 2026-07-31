@@ -26,3 +26,39 @@ JOIN airlines al ON f.airlineid = al.airlineid
 JOIN airports ap ON f.origin = ap.airportid
 JOIN airports ap2 ON f.destination = ap2.airportid
 WHERE al.name = 'IndiGo';
+
+--Query 4 -- From each airport, show the top airline by number of flights departing from there
+WITH CTE_flightRank AS (
+SELECT *,
+        RANK() OVER (PARTITION BY Origin ORDER BY FlightCount DESC) AS rn
+FROM (
+        SELECT f.origin,f.airlineid, COUNT(*) AS FlightCount
+        FROM Flights f 
+        GROUP BY f.Origin,f.airlineid
+) t
+)
+SELECT a.name AS Airport_Name, al.name AS AirlineName, r.FlightCount
+FROM CTE_flightRank r
+JOIN airports a ON r.Origin = a.airportid
+JOIN airlines al ON r.airlineid = al.airlineid
+WHERE rn = 1;
+
+-- Query 5 -- Show each passenger's first and last flight dates and number of flights
+WITH CTE_flight AS (
+SELECT passengerid,
+        MIN(f.departuretime) AS FirstFlight,
+        MAX(f.ArrivalTime) AS lastFlight,
+        COUNT(*) AS number_of_flights
+FROM tickets t 
+JOIN flights f ON t.flightid = f.flightid
+GROUP BY passengerid
+)
+
+SELECT p.name,
+        cte.FirstFlight,
+        cte.lastFlight,
+        cte.number_of_Flights
+FROM CTE_flight cte
+JOIN passengers p ON cte.passengerid = p.passengerid
+
+--Query 6 --
